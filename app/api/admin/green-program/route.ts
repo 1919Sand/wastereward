@@ -67,8 +67,20 @@ export async function POST(request: NextRequest) {
       const points = Number(body.pointsRequired), minimum = Number(body.minPurchase), discount = Number(body.discountAmount), limit = Number(body.usageLimit);
       if (!clean(body.merchantId) || !clean(body.title) || !Number.isInteger(points) || points < 0 || minimum < 0 || discount < 0 || !Number.isInteger(limit) || limit < 1) return NextResponse.json({ error: "Complete the merchant offer with valid non-negative amounts." }, { status: 400 });
       const sponsorCampaignId = clean(body.sponsorCampaignId) || null;
-      const { error } = await admin.from("merchant_offers").insert({ merchant_id: body.merchantId, title: clean(body.title), description: clean(body.description), points_required: points, min_purchase: minimum, discount_amount: discount, usage_limit_per_family: limit, valid_from: clean(body.validFrom), valid_until: clean(body.validUntil) || null, sponsor_campaign_id: sponsorCampaignId, funding_source: sponsorCampaignId ? "sponsor" : "merchant" });
+      const { error } = await admin.from("merchant_offers").insert({ merchant_id: body.merchantId, title: clean(body.title), description: clean(body.description), points_required: points, min_purchase: minimum, discount_amount: discount, usage_limit_per_family: limit, valid_from: clean(body.validFrom), valid_until: clean(body.validUntil) || null, sponsor_campaign_id: sponsorCampaignId, funding_source: sponsorCampaignId ? "sponsor" : "merchant", approval_status: "approved" });
       if (error) throw new Error(error.message);
+    } else if (action === "setOfferApproval") {
+      const offerId = clean(body.offerId), decision = clean(body.decision);
+      if (!offerId || !["approved", "rejected"].includes(decision)) return NextResponse.json({ error: "Choose an offer and an approval decision." }, { status: 400 });
+      const { error } = await admin.from("merchant_offers").update({ approval_status: decision }).eq("id", offerId);
+      if (error) throw new Error(error.message);
+    } else if (action === "setMerchantTier") {
+      const merchantId = clean(body.merchantId), tierValue = clean(body.tier);
+      if (!merchantId) return NextResponse.json({ error: "Choose a partner." }, { status: 400 });
+      const override = ["green", "silver", "gold", "champion"].includes(tierValue) ? tierValue : null;
+      const { error } = await admin.from("merchant_partners").update({ tier_override: override }).eq("id", merchantId);
+      if (error) throw new Error(error.message);
+      await admin.rpc("recompute_merchant_standing", { p_merchant_id: merchantId });
     } else {
       return NextResponse.json({ error: "Unsupported programme action." }, { status: 400 });
     }

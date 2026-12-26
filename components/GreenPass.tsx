@@ -116,7 +116,7 @@ export default function GreenPass({ family, demoMode }: { family: FamilyData; de
         <article className="green-pass-card">
           <div className="green-pass-orbit pass-orbit-one" /><div className="green-pass-orbit pass-orbit-two" />
           <div className="green-pass-card-top"><div><span className="green-pass-leaf">♻</span><strong>WASTEREWARD</strong></div><span className={`green-tier ${tier.className}`}>{tier.name} tier</span></div>
-          <div className="green-pass-title-row"><div><small>GREEN PASS</small><h2 id="green-pass-title">{family.familyName}</h2><p>{family.id} · {family.familyNumber}</p></div><button type="button" className="green-pass-qr-button" onClick={() => setPassOpen(true)} aria-label="Show full-screen Green Pass QR code"><QRCodeSVG value={qrValue} size={62} marginSize={1} fgColor="#09251b" /><span>Show QR</span></button></div>
+          <div className="green-pass-title-row"><div><small>GREEN PASS</small><h2 id="green-pass-title">{family.familyName}</h2><p>{family.id} · {family.familyNumber}</p></div><button type="button" className="green-pass-qr-button" onClick={() => setPassOpen(true)} aria-label="Show full-screen Green Pass QR code"><QRCodeSVG value={qrValue} size={120} marginSize={2} fgColor="#09251b" /><span>Tap to enlarge</span></button></div>
           <div className="green-pass-card-bottom"><div><small>GREEN POINTS</small><strong>{family.points}</strong></div><div><small>VERIFIED THIS MONTH</small><strong>{verifiedThisMonth} days</strong></div><div><small>STREAK</small><strong>{family.currentStreak} days</strong></div></div>
           <p className="green-pass-disclaimer">Rewards membership · Not a bank or payment card</p>
         </article>
