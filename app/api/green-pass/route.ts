@@ -78,8 +78,9 @@ export async function GET(request: NextRequest) {
     const [{ data: offers, error: offerError }, { data: redemptions, error: redemptionError }] = await Promise.all([
       admin
         .from("merchant_offers")
-        .select("id, title, description, points_required, min_purchase, discount_amount, valid_until, funding_source, merchant_partners!inner(name, category, address, locality, city, pin_code, is_active, partnership_status), sponsor_campaigns(title, sponsors(name))")
+        .select("id, title, description, points_required, min_purchase, discount_amount, valid_until, funding_source, approval_status, merchant_partners!inner(name, category, address, locality, city, pin_code, is_active, partnership_status), sponsor_campaigns(title, sponsors(name))")
         .eq("is_active", true)
+        .eq("approval_status", "approved")
         .eq("merchant_partners.is_active", true)
         .eq("merchant_partners.partnership_status", "active")
         .lte("valid_from", today)
@@ -123,6 +124,7 @@ export async function POST(request: NextRequest) {
       .from("merchant_offers")
       .select("id, title, merchant_partners!inner(name)")
       .eq("id", offerId)
+      .eq("approval_status", "approved")
       .single();
     const offerMerchant = relatedOne(offer?.merchant_partners);
     if (offerError || !offer || !offerMerchant) {
